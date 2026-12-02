@@ -1,0 +1,505 @@
+.kulman-opening {
+  --listing-ink: #edf2f7;
+  --listing-muted: #b7c5d3;
+  --listing-line: #455566;
+  --kulman-accent: #abd8f0;
+  --kulman-frame-ratio: 1.55;
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 2fr);
+  gap: clamp(22px, 2.45vw, 42px);
+  align-items: start;
+  padding: clamp(32px, 4vw, 68px) max(5vw, calc((100vw - 1536px) / 2));
+  background: #101923;
+  color: var(--listing-ink);
+}
+
+.kulman-intro {
+  min-width: 0;
+  padding-right: clamp(22px, 2.45vw, 42px);
+  border-right: 1px solid var(--listing-line);
+  align-self: stretch;
+}
+
+section.kulman-opening .object-crumbs { color: var(--listing-muted); }
+.kulman-city {
+  margin-bottom: 12px;
+  color: var(--listing-muted);
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+section.kulman-opening .kulman-intro h1 {
+  font-size: clamp(38px, 4.2vw, 74px);
+  line-height: 1.16;
+}
+
+.kulman-subtitle {
+  margin-top: 12px;
+  color: var(--listing-muted);
+  font-size: clamp(16px, 1.5vw, 23px);
+  line-height: 1.4;
+}
+
+.kulman-overview-facts {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 24px);
+  margin: clamp(22px, 2.3vw, 36px) 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--listing-line);
+  font-size: clamp(16px, 1.65vw, 25px);
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+.kulman-overview-facts > div + div {
+  padding-left: clamp(12px, 1.6vw, 24px);
+  border-left: 1px solid var(--listing-line);
+}
+
+.kulman-overview-facts dd { margin: 0; white-space: nowrap; }
+.kulman-opening .kulman-cta { background: #dce5ef; color: #141d27; }
+.kulman-opening .kulman-cta:hover { background: #f0f5fb; }
+.kulman-facade-preview {
+  display: block;
+  margin-top: clamp(24px, 3.2vw, 48px);
+  border: 1px solid var(--listing-line);
+}
+
+.kulman-facade-preview img {
+  width: 100%;
+  aspect-ratio: 1.65;
+  object-fit: cover;
+  object-position: center 42%;
+}
+
+.kulman-facade-preview > span {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.kulman-facade-preview:hover > span { color: var(--kulman-accent); }
+.kulman-intro :is(a, button):focus-visible,
+.kulman-media :focus-visible { outline: 2px solid var(--kulman-accent); outline-offset: 3px; }
+
+.kulman-media { min-width: 0; }
+.kulman-media-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(8px, 2vw, 30px);
+  margin-bottom: clamp(14px, 1.7vw, 24px);
+  border-bottom: 1px solid var(--listing-line);
+}
+
+.kulman-media-tabs button {
+  min-height: 48px;
+  margin-bottom: -1px;
+  padding: 6px clamp(8px, 1.3vw, 20px);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--listing-ink);
+  font-size: clamp(15px, 1.3vw, 19px);
+  white-space: nowrap;
+}
+
+.kulman-media-tabs button:hover { color: var(--kulman-accent); }
+.kulman-media-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--kulman-accent);
+  color: var(--kulman-accent);
+  font-weight: 550;
+}
+
+.kulman-plans-label-short { display: none; }
+.kulman-model-toolbar,
+.kulman-floor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+}
+
+.kulman-model-toolbar { margin-bottom: 12px; }
+.kulman-model-toolbar > h2 {
+  color: var(--listing-ink);
+  font-size: clamp(20px, 2.25vw, 35px);
+  line-height: 1.24;
+}
+
+.kulman-model-modes {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--listing-line);
+  border-radius: 4px;
+  background: #0c141e;
+}
+
+.kulman-model-modes button,
+.kulman-floor-picker button,
+.kulman-floor-plan-controls button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 5px 12px;
+  border: 1px solid var(--listing-line);
+  border-radius: 3px;
+  background: #172432;
+  color: var(--listing-ink);
+  font-size: 13px;
+}
+
+.kulman-model-modes button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--listing-muted);
+}
+
+.kulman-opening :is(.kulman-model-modes, .kulman-floor-picker, .kulman-floor-plan-controls) button:hover {
+  border-color: #8398aa;
+}
+
+.kulman-opening :is(.kulman-model-modes, .kulman-floor-picker, .kulman-floor-plan-controls) button[aria-pressed="true"] {
+  border-color: var(--kulman-accent);
+  background: var(--kulman-accent);
+  color: #0b2130;
+  font-weight: 650;
+}
+
+.kulman-floor-toolbar {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--listing-line);
+}
+
+.kulman-plans-view > .kulman-floor-toolbar {
+  margin: 0 0 16px;
+  padding: 0 0 14px;
+  border: 0;
+  border-bottom: 1px solid var(--listing-line);
+}
+
+.kulman-floor-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.kulman-floor-picker > span {
+  margin-right: 5px;
+  color: var(--listing-muted);
+  font-size: 13px;
+}
+
+.kulman-view-transfer,
+.kulman-floor-plan-original {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--kulman-accent);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.kulman-floor-plan-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.kulman-floor-plan-header h3 {
+  color: var(--listing-ink);
+  font-size: clamp(19px, 2vw, 27px);
+}
+
+.kulman-floor-plan-header p {
+  margin-top: 4px;
+  color: var(--listing-muted);
+  font-size: 13px;
+}
+
+.kulman-floor-plan-controls {
+  display: flex;
+  gap: 5px;
+  margin-block: 12px 8px;
+}
+
+.kulman-floor-plan-viewport {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--listing-line);
+  background: #fff;
+}
+
+.kulman-floor-plan-canvas { cursor: grab; }
+.kulman-floor-plan-canvas:active { cursor: grabbing; }
+
+.kulman-media .property-carousel { background: transparent; }
+.kulman-media .property-carousel > .carousel-frame {
+  min-height: 0;
+  aspect-ratio: var(--kulman-frame-ratio);
+  border: 1px solid var(--listing-line);
+}
+
+.kulman-media .carousel-bottom { border-bottom-color: var(--listing-line); }
+.kulman-media .carousel-arrows button { color: inherit; }
+.kulman-model, .kulman-media-map { margin: 0; }
+.kulman-model-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: var(--kulman-frame-ratio);
+  min-height: 230px;
+  overflow: hidden;
+  border: 1px solid var(--listing-line);
+  background: radial-gradient(ellipse at 48% 40%, #2a3b4b 0%, #17232f 72%);
+}
+
+.kulman-model[data-mode="floors"] .kulman-model-stage {
+  min-height: 305px;
+  max-height: 620px;
+  aspect-ratio: 1.48;
+  background: radial-gradient(ellipse at 43% 31%, #35495c 0%, #253445 44%, #141e2b 82%);
+}
+
+.kulman-model[data-mode="floor"] .kulman-model-stage {
+  min-height: 270px;
+  background: radial-gradient(ellipse at 48% 42%, #33475b, #1a2837 62%, #131e2a 100%);
+}
+
+.kulman-model-view-controls {
+  position: absolute;
+  z-index: 2;
+  top: clamp(8px, 1.6vw, 22px);
+  left: clamp(8px, 1.6vw, 22px);
+  right: max(66px, 7%);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.kulman-model-angle,
+.kulman-model-entrance {
+  min-height: 44px;
+  padding: 5px 12px;
+  border: 1px solid #8798a9;
+  border-radius: 4px;
+  background: #14202de8;
+  color: var(--listing-ink);
+  font-size: 13px;
+  pointer-events: auto;
+}
+
+.kulman-model-angle:hover,
+.kulman-model-entrance:hover { background: #344a5f; }
+
+.kulman-model-entrance[data-active="true"] {
+  border-color: #e5bf83;
+  background: #403326;
+  color: #ffe4b9;
+}
+
+.kulman-entrance-hotspot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.kulman-entrance-hotspot:not([data-visible]) { visibility: hidden; }
+.kulman-entrance-dot {
+  width: 17px;
+  height: 17px;
+  border: 2px solid #fff4df;
+  border-radius: 50%;
+  background: #eab572;
+  box-shadow: 0 0 0 4px #172433d9;
+}
+
+.kulman-entrance-label {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 5px);
+  transform: translateY(-50%);
+  padding: 5px 9px;
+  border: 1px solid #e8c994;
+  border-radius: 3px;
+  background: #271f18f5;
+  color: #fff1dc;
+  font: 550 13px/1.3 var(--font-text), sans-serif;
+  white-space: nowrap;
+}
+
+.kulman-model-mount, .kulman-model-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+
+.kulman-model-zoom {
+  position: absolute;
+  z-index: 2;
+  top: clamp(8px, 1.6vw, 22px);
+  right: clamp(8px, 1.6vw, 22px);
+  display: grid;
+  gap: 7px;
+}
+
+.kulman-model-zoom button,
+.kulman-model-status button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #8798a9;
+  border-radius: 4px;
+  background: #14202de8;
+  color: var(--listing-ink);
+}
+
+.kulman-model-zoom button { font-size: 22px; line-height: 1; }
+.kulman-model-zoom button:hover,
+.kulman-model-status button:hover { background: #344a5f; }
+.kulman-model-hint {
+  position: absolute;
+  inset: auto 0 clamp(10px, 1.5vw, 20px);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 8px;
+  color: #d2deea;
+  text-align: center;
+  font-size: clamp(12px, 1vw, 15px);
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.kulman-model-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+.kulman-model-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kulman-model[data-mode="floors"] .kulman-model-poster { object-fit: contain; }
+.kulman-model[data-mode="floor"] .kulman-model-poster {
+  object-fit: contain;
+  background: #efeee9;
+  padding: 8px;
+}
+.kulman-model:is([data-mode="floors"], [data-mode="floor"]) .kulman-model-fallback {
+  align-items: end;
+  padding-bottom: 12px;
+}
+
+.kulman-model-status {
+  z-index: 1;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: min(90%, 28rem);
+  padding: 12px 16px;
+  background: #101923f0;
+  color: var(--listing-ink);
+  font-size: 14px;
+  text-align: center;
+}
+
+.kulman-model-status button { padding: 3px 12px; }
+.kulman-model-caption, .kulman-media-map figcaption {
+  margin-top: 10px;
+  color: var(--listing-muted);
+  font-size: 14px;
+}
+
+.kulman-media-map img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--kulman-frame-ratio);
+  object-fit: contain;
+  background: #17232f;
+  border: 1px solid var(--listing-line);
+}
+
+.kulman-media-map figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.kulman-media-map a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--kulman-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 880px) {
+  .kulman-opening { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 26px 6% 32px; }
+  .kulman-intro { padding-right: 0; border-right: 0; }
+  section.kulman-opening .kulman-intro h1 { font-size: clamp(38px, 8.8vw, 58px); }
+  .kulman-overview-facts { margin: 16px 0; padding-block: 10px; }
+  .kulman-facade-preview { display: none; }
+  .kulman-model-modes button,
+  .kulman-floor-picker button,
+  .kulman-floor-plan-controls button { min-width: 44px; min-height: 44px; }
+}
+
+@media (max-width: 550px) {
+  body:has(.kulman-model-view, .kulman-plans-view) .mobile-cta { display: none; }
+  .kulman-media-tabs { justify-content: space-between; gap: 4px; }
+  .kulman-media-tabs button { padding-inline: clamp(3px, 1.5vw, 8px); font-size: clamp(13px, 3.8vw, 16px); }
+  .kulman-plans-label { display: none; }
+  .kulman-plans-label-short { display: inline; }
+  .kulman-model-toolbar { gap: 8px; }
+  .kulman-model-modes button { padding-inline: 8px; }
+  .kulman-model:is([data-mode="floors"], [data-mode="floor"]) .kulman-model-zoom { display: flex; }
+  .kulman-model:has(.kulman-model-entrance) .kulman-model-zoom { display: grid; }
+  .kulman-model-view-controls { right: 106px; }
+  .kulman-model:has(.kulman-model-entrance) .kulman-model-view-controls { right: 56px; }
+  .kulman-model-view-controls button { padding-inline: 7px; font-size: 12px; }
+  .kulman-entrance-label {
+    top: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+  }
+  .kulman-floor-toolbar { gap: 4px 12px; }
+}
+
+@media (max-width: 350px) {
+  .kulman-floor-picker > span { display: none; }
+}
