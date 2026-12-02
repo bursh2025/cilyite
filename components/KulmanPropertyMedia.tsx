@@ -48,8 +48,13 @@ export default function KulmanPropertyMedia() {
   const [floor, setFloor] = useState(4);
   const tabList = useRef<HTMLDivElement>(null);
 
-  function openTab(tab: MediaTab) {
+  function selectTab(tab: MediaTab) {
+    if (active === 'plans' && tab === 'model') setModelMode('floor');
     setActive(tab);
+  }
+
+  function openTab(tab: MediaTab) {
+    selectTab(tab);
     tabList.current?.querySelector<HTMLButtonElement>(`#kulman-tab-${tab}`)?.focus();
   }
 
@@ -91,7 +96,7 @@ export default function KulmanPropertyMedia() {
             aria-selected={active === id}
             aria-controls={`kulman-panel-${id}`}
             tabIndex={active === id ? 0 : -1}
-            onClick={() => setActive(id)}
+            onClick={() => selectTab(id)}
             onKeyDown={event => moveFocus(event, index)}
           >
             {id === 'plans' ? (
@@ -114,7 +119,6 @@ export default function KulmanPropertyMedia() {
                 ))}
               </div>
             </div>
-            <KulmanModelViewer key={modelMode === 'floor' ? `floor-${floor}` : modelMode} mode={modelMode} activeFloor={floor} />
             {modelMode !== 'building' && (
               <div className="kulman-floor-toolbar">
                 <FloorSelector floor={floor} onSelect={showFloor} />
@@ -123,6 +127,7 @@ export default function KulmanPropertyMedia() {
                 </button>
               </div>
             )}
+            <KulmanModelViewer key={modelMode === 'floor' ? `floor-${floor}` : modelMode} mode={modelMode} activeFloor={floor} />
           </div>
         )}
       </div>
@@ -131,8 +136,8 @@ export default function KulmanPropertyMedia() {
           <div className="kulman-plans-view">
             <div className="kulman-floor-toolbar">
               <FloorSelector floor={floor} onSelect={setFloor} />
-              <button className="kulman-view-transfer" type="button" onClick={() => { setModelMode('floor'); openTab('model'); }}>
-                Этаж в 3D <span aria-hidden="true">→</span>
+              <button className="kulman-view-transfer" type="button" onClick={() => openTab('model')}>
+                {floor}-й этаж в 3D <span aria-hidden="true">→</span>
               </button>
             </div>
             <KulmanFloorPlan floor={floor} />

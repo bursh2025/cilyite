@@ -170,15 +170,8 @@ section.kulman-opening .kulman-intro h1 {
 }
 
 .kulman-floor-toolbar {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--listing-line);
-}
-
-.kulman-plans-view > .kulman-floor-toolbar {
   margin: 0 0 16px;
   padding: 0 0 14px;
-  border: 0;
   border-bottom: 1px solid var(--listing-line);
 }
 
