@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Inquiry from '@/components/Inquiry';
+import FeatureIcon from '@/components/FeatureIcon';
 import {properties} from '@/lib/content';
 import mapLinks from '@/content/map-links.json';
 import {metadata} from '@/lib/seo';
@@ -24,17 +25,22 @@ export default function Page() {
           if (id !== 'siluet' && id !== 'kulman') return null;
           return (
             <article key={id} aria-labelledby={'contact-' + id}>
-              <h2 id={'contact-' + id}>{property.name}</h2>
-              <address>Минск, {property.address}</address>
-              <a className="listing-link" href={mapLinks[id]} target="_blank" rel="noreferrer"
-                aria-label={'Открыть в Яндекс Картах: ' + property.address}>Открыть в Яндекс Картах ↗</a>
-              <div><Inquiry object={id} purpose="viewing" label="Записаться на просмотр" className="listing-primary"/></div>
+              <Link className="contact-object" href={'/obekty/' + property.slug + '/'}>
+                <span>{property.number}</span><h2 id={'contact-' + id}>{property.name}</h2>
+              </Link>
+              <address><FeatureIcon name="pin"/> Минск, {property.address}</address>
+              <div className="listing-actions">
+                <Inquiry object={id} purpose="viewing" label="Записаться на просмотр" className="listing-primary"/>
+                <a className="listing-link" href={mapLinks[id]} target="_blank" rel="noreferrer"
+                  aria-label={'Открыть в Яндекс Картах: ' + property.address}>Яндекс Карты ↗</a>
+              </div>
             </article>
           );
         })}
       </div>
       <div className="contact-followup">
-        <p>Приём заявок пока не подключён.</p>
+        <h2>Обсудить помещение</h2>
+        <Inquiry purpose="callback" label="Заказать звонок" className="listing-primary"/>
         <Inquiry label="Запросить условия" className="listing-link"/>
       </div>
     </section>

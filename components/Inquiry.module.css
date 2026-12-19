@@ -1,0 +1,237 @@
+dialog.panel[open] {
+  --dialog-space: clamp(18px, 5vw, 32px);
+  --dialog-ink: #142e27;
+  --dialog-accent: #11583f;
+  --dialog-soft: #ecf1ea;
+  --dialog-line: #d6ddd4;
+  display: flex;
+  flex-direction: column;
+  width: min(530px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--dialog-line);
+  border-radius: 14px;
+  background: #f8f8f3;
+  color: var(--dialog-ink);
+  color-scheme: light;
+  box-shadow: 0 24px 80px #102e2540;
+  font: 400 15px/1.5 var(--font-text), sans-serif;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+}
+
+dialog.panel[open]::backdrop {
+  background: rgb(10 31 25 / 54%);
+  backdrop-filter: blur(4px);
+}
+
+.panel .heading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px var(--dialog-space);
+  border-bottom: 1px solid var(--dialog-line);
+}
+
+dialog.panel .heading h2 {
+  margin: 0;
+  font: 400 clamp(25px, 5vw, 34px)/1.22 var(--font-display), serif;
+  letter-spacing: -.035em;
+  color: var(--dialog-ink);
+  text-wrap: balance;
+}
+
+dialog.panel .heading .close {
+  position: static;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  min-height: 44px;
+  padding: 0;
+  font: 400 26px/1 var(--font-text), sans-serif;
+  background: var(--dialog-soft);
+  color: var(--dialog-accent);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+dialog.panel .heading .close:hover { background: #dbe8da; }
+
+dialog.panel[open] form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-height: 0;
+  padding: 20px var(--dialog-space) var(--dialog-space);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 14px;
+}
+
+dialog.panel form label {
+  display: block;
+  margin: 0;
+  font: 500 14px/1.45 var(--font-text), sans-serif;
+  color: var(--dialog-ink);
+}
+
+dialog.panel form label .optional {
+  display: inline-block;
+  margin-left: 4px;
+  float: none;
+  color: #53675f;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+dialog.panel[open] form label :is(input:not([type=checkbox]), select, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 46px;
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #aebfb2;
+  border-radius: 8px;
+  background: white;
+  color: var(--dialog-ink);
+  font: 400 16px/1.4 var(--font-text), sans-serif;
+  text-overflow: ellipsis;
+}
+
+dialog.panel form :is(input, textarea)::placeholder { color: #64736a; }
+dialog.panel form textarea { resize: vertical; }
+dialog.panel[open] form label :is(input, textarea, select):focus { border-color: var(--dialog-accent); }
+dialog.panel[open] form label input[aria-invalid=true] { border-color: #9c3e29; }
+dialog.panel[open] :focus-visible { outline: 2px solid #197354; outline-offset: 3px; }
+
+dialog.panel form details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--dialog-line);
+}
+
+dialog.panel form details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 7px 2px;
+  color: var(--dialog-accent);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.panel summary::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  transform: translate(-2px, -2px) rotate(45deg);
+}
+
+.panel details[open] summary::after { transform: translate(-2px, 2px) rotate(225deg); }
+dialog.panel form details > label { margin: 6px 0 16px; }
+
+dialog.panel form .unit p {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--dialog-soft);
+  border-radius: 8px;
+  color: var(--dialog-accent);
+  font-size: 15px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+dialog.panel form label.agreement {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 4px 0;
+  cursor: pointer;
+  font: 400 14px/1.5 var(--font-text), sans-serif;
+  color: var(--dialog-ink);
+}
+
+dialog.panel form .agreement input[type=checkbox] {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--dialog-accent);
+}
+
+dialog.panel form .agreement a {
+  color: var(--dialog-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+dialog.panel[open] form button[type=submit] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--dialog-accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  box-shadow: none;
+  min-height: 48px;
+  line-height: 1.4;
+  font-size: 15px;
+  font-weight: 550;
+  transform: none;
+}
+
+dialog.panel[open] form button[type=submit]:enabled:hover { background: #0c4330; }
+dialog.panel[open] form button[type=submit]:disabled {
+  background: #dce5dc;
+  color: #485c51;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+dialog.panel form > p {
+  margin: 0;
+  color: #455e51;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+dialog.panel form > p[role=status]:empty { display: none; }
+dialog.panel form > p[role=status]:not(:empty) {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--dialog-soft);
+  color: var(--dialog-accent);
+}
+
+dialog.panel form > p[role=status][data-error=true]:not(:empty) {
+  background: #faeae3;
+  color: #853624;
+}
+
+@media (max-width: 480px), (max-height: 560px) {
+  dialog.panel[open] { max-height: calc(100dvh - 20px); }
+  .panel .heading { padding-block: 12px; }
+  dialog.panel[open] form { gap: 12px; padding-block: 14px max(18px, env(safe-area-inset-bottom)); }
+}

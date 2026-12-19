@@ -2,6 +2,7 @@
 import {useRef, useState} from 'react';
 import {districtRoofs, districtViewBox} from '@/lib/district-geometry';
 import './property-carousel.css';
+import SiteIcon from './SiteIcon';
 
 import type {Slide} from '@/lib/property-slides';
 
@@ -81,9 +82,11 @@ export default function PropertyCarousel({slides,title,priority=false}:{slides:S
           {photo.aerial && <RouteOverlay/>}
         </button>)}
       </div>
+      {!expanded && <button className="carousel-expand" aria-label="На весь экран" title="На весь экран"
+        onClick={()=>dialog.current?.showModal()}><SiteIcon name="expand"/></button>}
       <div className="carousel-arrows">
-        <button onClick={()=>move(-1)} aria-label="Предыдущее фото">←</button>
-        <button onClick={()=>move(1)} aria-label="Следующее фото">→</button>
+        <button onClick={()=>move(-1)} aria-label="Предыдущее фото"><SiteIcon name="arrow"/></button>
+        <button onClick={()=>move(1)} aria-label="Следующее фото"><SiteIcon name="arrow"/></button>
       </div>
     </div>;
   }
@@ -99,9 +102,8 @@ export default function PropertyCarousel({slides,title,priority=false}:{slides:S
     <div className="carousel-bottom">
       <span aria-live="polite">{index+1} / {slides.length}</span>
       <div className="carousel-dots">{slides.map((s,i)=><button key={s.src} onClick={()=>setIndex(i)} aria-label={'Фото '+(i+1)+': '+s.alt} aria-current={index===i?'true':undefined}><span/></button>)}</div>
-      <button className="carousel-expand" onClick={()=>dialog.current?.showModal()}>На весь экран</button>
+      {caption()}
     </div>
-    {caption()}
     <dialog ref={dialog} className="property-viewer" aria-label={title} onClose={()=>setOriginal(false)}>
       <header>
         <span aria-live="polite" className={slide.original ? 'sr-only' : undefined}>{index+1} / {slides.length}</span>

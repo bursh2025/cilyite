@@ -1,4 +1,74 @@
 'use client';
-import { withBasePath } from '../lib/site-path';
-import {useState} from 'react';import {TransformWrapper,TransformComponent} from 'react-zoom-pan-pinch';const planSrc = withBasePath('/media/siluet/siluet-floor-03-office-plan.png');
-export default function PlanViewer(){const [visible,setVisible]=useState(false);return <section className="section plan-section" id="plan"><div><span className="eyebrow">Рассмотрите подробнее</span><h2>Пространство<br/>в деталях</h2><p>План офисного помещения · 128,2 м²</p><p className="small muted">Привязку плана к выбранному объекту уточним</p><button className="text-button dark" onClick={()=>setVisible(!visible)}>{visible?'Свернуть план':'Открыть план'} <span>{visible?'−':'+'}</span></button></div><div className="plan-wrap">{visible?<TransformWrapper initialScale={1} minScale={.7} maxScale={4}>{({zoomIn,zoomOut,resetTransform})=><><div className="plan-controls"><button onClick={()=>zoomOut()} aria-label="Уменьшить план">−</button><button onClick={()=>resetTransform()}>Вписать</button><button onClick={()=>zoomIn()} aria-label="Увеличить план">+</button></div><TransformComponent wrapperStyle={{width:'100%',height:420}} contentStyle={{width:'100%'}}><img src={planSrc} width="1280" height="853" alt="План предоставленного офиса: площадь 128,2 м²" draggable={false}/></TransformComponent><a className="plan-original" href={planSrc} target="_blank" rel="noreferrer">Открыть исходный план ↗</a></>}</TransformWrapper>:<button className="plan-preview" onClick={()=>setVisible(true)} aria-label="Открыть план для масштабирования"><img src={planSrc} alt="План офисного помещения" width="1280" height="853" loading="lazy"/><span>Рассмотреть план ↗</span></button>}</div></section>}
+
+import {useRef, useState, type ReactNode} from 'react';
+import {TransformComponent, TransformWrapper} from 'react-zoom-pan-pinch';
+import styles from './Plans.module.css';
+
+type PlanProps = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  children?: ReactNode;
+  selection?: string;
+};
+
+export default function PlanViewer({src, alt, width, height, children, selection}: PlanProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const ratio = width / height;
+
+  function drawing(full: boolean) {
+    return (
+      <div className={styles.sheet} style={{maxWidth: full ? `calc((100dvh - 164px) * ${ratio})` : 450 * ratio}}>
+        <img src={src} width={width} height={height} loading={full ? 'eager' : 'lazy'} alt={alt} draggable={false}/>
+        {children}
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.viewer}>
+      {drawing(false)}
+      <div className={styles.viewerActions}>
+        <button type="button" onClick={() => {
+          dialog.current?.showModal();
+          setExpanded(true);
+        }}>Увеличить план</button>
+        <a href={src} target="_blank" rel="noreferrer">Открыть файл ↗</a>
+      </div>
+      <dialog ref={dialog} aria-label={alt} className={styles.dialog} onClose={event => {
+        setExpanded(false);
+        event.currentTarget.style.removeProperty('--plan-scale');
+      }}>
+        {expanded && (
+          <TransformWrapper minScale={1} maxScale={10} centerOnInit
+            onTransform={(_, state) => dialog.current?.style.setProperty('--plan-scale', String(state.scale))}>
+            {({zoomIn, zoomOut, centerView, zoomToElement}) => (
+              <>
+                <div className={styles.controls}>
+                  <button type="button" onClick={() => zoomOut()} aria-label="Уменьшить масштаб">−</button>
+                  <button type="button" onClick={() => centerView(1)}>Вписать</button>
+                  <button type="button" onClick={() => zoomIn()} aria-label="Увеличить масштаб">+</button>
+                  <button type="button" onClick={() => dialog.current?.close()}>Закрыть ×</button>
+                </div>
+                <TransformComponent wrapperStyle={{width: '100%', height: '100%'}} contentStyle={{width: '100%', justifyContent: 'center'}}>
+                  {drawing(true)}
+                </TransformComponent>
+                <div className={styles.planSummary}>
+                  <span aria-live="polite">{selection || alt}</span>
+                  {selection && (
+                    <button type="button" onClick={() => {
+                      const target = dialog.current?.querySelector<HTMLButtonElement>('button[aria-pressed=true]');
+                      if (target) zoomToElement(target, window.innerWidth < 700 ? 6 : 3);
+                    }}>К помещению</button>
+                  )}
+                </div>
+              </>
+            )}
+          </TransformWrapper>
+        )}
+      </dialog>
+    </div>
+  );
+}

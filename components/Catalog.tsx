@@ -4,9 +4,10 @@ import {Suspense} from 'react';
 import {useSearchParams} from 'next/navigation';
 import Link from 'next/link';
 import {track} from '@/lib/analytics';
-import {properties} from '@/lib/content';
+import {properties, type Property} from '@/lib/content';
 import Photo from './Photo';
-import EditorialImage from './EditorialImage';
+import FeatureIcon from './FeatureIcon';
+import './catalog.css';
 import KulmanImage from './KulmanImage';
 
 const sections = [
@@ -44,56 +45,64 @@ function CatalogView({initial, format}: {initial: Deal; format: string}) {
   const filtered = properties.filter(p => format === 'all' || p.formats.includes(format));
 
   return (
-    <section className="offers-page listing-paper" aria-labelledby="offers-heading">
+    <section className="offers-page listing-paper offers-index" aria-labelledby="offers-heading">
       <nav className="object-crumbs" aria-label="Хлебные крошки">
         <Link href="/">Главная</Link><span aria-hidden="true">/</span><span>{section.label}</span>
       </nav>
-      <div className={initial === 'all' ? 'catalog-cover' : undefined}>
-        <div>
-          <h1 id="offers-heading">{section.label}</h1>
-          <p className="offers-lead">{initial === 'sale' ? 'Торговые помещения, офис и отдельный корпус для покупки в центре Минска.' :
-            initial === 'rent' ? 'Торговые помещения, офис и отдельный корпус для аренды в центре Минска.' :
-            'Торговые помещения, офис и отдельный корпус в центре Минска.'}</p>
-        </div>
-        {initial === 'all' && (
-          <figure>
-            <EditorialImage name="building-collage" sizes="(max-width: 760px) 90vw, 48vw" priority
-              alt="Архитектурный коллаж: стеклянный фасад ТЦ «Силуэт» и светлый корпус на Кульман на фоне квартала" />
-          </figure>
-        )}
+      <div className="offers-heading-row">
+        <h1 id="offers-heading">{section.label}</h1>
+        <p aria-live="polite">{filtered.length} {filtered.length === 1 ? 'объект' : 'объекта'} в центре Минска</p>
       </div>
       <div className="catalog-toolbar">
         <nav className="offers-tabs" aria-label="Тип сделки">
-          {sections.map(item => <Link key={item.id} href={format === 'all' ? item.href : item.href + '?format=' + format} aria-current={initial === item.id ? 'page' : undefined}
-            onClick={() => track('deal_change', {dealType: item.id})}>{item.label}</Link>)}
+          {sections.map(item => (
+            <Link key={item.id} href={format === 'all' ? item.href : item.href + '?format=' + format}
+              aria-current={initial === item.id ? 'page' : undefined}
+              onClick={() => track('deal_change', {dealType: item.id})}>
+              {item.label}
+            </Link>
+          ))}
         </nav>
-        <label className="type-filter">Тип помещения
-          <select value={format} onChange={e => selectFormat(e.target.value)}>
-            <option value="all">Все форматы</option><option value="retail">Торговые</option>
-            <option value="office">Офис</option><option value="building">Здание целиком</option>
-          </select>
-        </label>
-      </div>
-      <div className="catalog-count">
-        <span aria-live="polite">{filtered.length} {filtered.length === 1 ? 'объект' : 'объекта'}</span>
-        {format !== 'all' && <button onClick={() => selectFormat('all')}>Сбросить фильтр</button>}
+        <div className="offers-filter">
+          <label className="type-filter">
+            <span>Тип помещения</span>
+            <select value={format} onChange={event => selectFormat(event.target.value)}>
+              <option value="all">Все форматы</option>
+              <option value="retail">Торговые</option>
+              <option value="office">Офис</option>
+              <option value="building">Здание целиком</option>
+            </select>
+          </label>
+          {format !== 'all' && <button type="button" onClick={() => selectFormat('all')}>Сбросить фильтр</button>}
+        </div>
       </div>
       <div className="property-grid">
-        {filtered.map(p => {
-          const siluet = p.id === 'siluet';
+        {filtered.map((property, index) => {
+          const siluet = property.id === 'siluet';
           const office = siluet && format === 'office';
           const anchor = office ? '#office' : siluet && format === 'retail' ? '#retail' : '';
+          const facts = catalogFacts(property, format);
+
           return (
-            <Link className="property-card" key={p.id} href={'/obekty/' + p.slug + '/' + anchor}>
-              <figure>
-                <div className="card-visual">{siluet ? <Photo kind={office ? 'office' : 'facade'}/> : <KulmanImage facade/>}</div>
-                <figcaption>{office ? 'Фото офиса' : siluet ? 'Визуализация фасада' : 'Фасад корпуса · обработанное фото'}</figcaption>
+            <Link className="property-card" key={property.id} href={'/obekty/' + property.slug + '/' + anchor}>
+              <figure className="card-visual">
+                {siluet ? <Photo kind={office ? 'office' : 'facade'} hero={index === 0}/> : <KulmanImage facade hero={index === 0}/>}
+                <figcaption>{office ? 'Фото офиса' : siluet ? 'Визуализация фасада' : 'Обработанное фото'}</figcaption>
               </figure>
-              <div className="card-title">
-                <div><p>{p.address}</p><h2>{p.name}</h2></div><span className="circle-arrow" aria-hidden="true">↗</span>
+              <div className="offer-summary">
+                <div className="offer-name">
+                  <div>
+                    <h2>{property.name}</h2>
+                    <p><FeatureIcon name="pin"/>{property.address}</p>
+                  </div>
+                  <span className="offer-arrow" aria-hidden="true">↗</span>
+                </div>
+                <dl>
+                  {facts.map(([label, value]) => (
+                    <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                  ))}
+                </dl>
               </div>
-              <p className="offers-facts">{siluet ? office ? 'Офис Open Space' : 'Торговые помещения ' + p.area + ' м²' + (format === 'all' ? ' · офис Open Space' : '') :
-                p.area + ' м² · 5 этажей'}</p>
             </Link>
           );
         })}
@@ -101,4 +110,18 @@ function CatalogView({initial, format}: {initial: Deal; format: string}) {
       <p className="catalog-note">Доступность и условия — по запросу</p>
     </section>
   );
+}
+
+function catalogFacts(property: Property, format: string) {
+  const values = Object.fromEntries(property.facts);
+  if (property.id === 'kulman') {
+    return [['Общая площадь', values['Площадь']], ['Этажность', values['Этажность']]];
+  }
+  if (format === 'office') {
+    return [['Офисы', values['Административные помещения']], ['Офис № 593', values['Офис № 593']]];
+  }
+  const retailArea = ['Торговые площади', values['Площадь торговых помещений']];
+  return format === 'retail'
+    ? [retailArea, ['Помещения', values['Торговые помещения']]]
+    : [retailArea, ['Офисы', values['Административные помещения']]];
 }

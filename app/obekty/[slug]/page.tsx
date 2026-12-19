@@ -1,11 +1,10 @@
+import KulmanPropertyMedia from '@/components/KulmanPropertyMedia';
+import {notFound} from 'next/navigation';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import Advantages from '@/components/Advantages';
 import Faq from '@/components/Faq';
+import FeatureIcon from '@/components/FeatureIcon';
 import Inquiry from '@/components/Inquiry';
 import KulmanGallery from '@/components/KulmanGallery';
-import KulmanImage from '@/components/KulmanImage';
-import KulmanPropertyMedia from '@/components/KulmanPropertyMedia';
 import LegacyOfficeRedirect from '@/components/LegacyOfficeRedirect';
 import ObjectDossier from '@/components/ObjectDossier';
 import ObjectMap from '@/components/ObjectMap';
@@ -13,114 +12,101 @@ import OfficeExplorer from '@/components/OfficeExplorer';
 import PropertyCarousel from '@/components/PropertyCarousel';
 import RetailFloorPlans from '@/components/RetailFloorPlans';
 import StructuredData from '@/components/StructuredData';
-import { getProperty, properties } from '@/lib/content';
-import { propertySlides } from '@/lib/property-slides';
-import { metadata } from '@/lib/seo';
+import {getProperty, properties} from '@/lib/content';
+import {propertySlides} from '@/lib/property-slides';
+import {metadata} from '@/lib/seo';
+import styles from './object.module.css';
 
-type Props = { params: Promise<{ slug: string }> };
+type PageProps = {params: Promise<{slug: string}>};
 
 export function generateStaticParams() {
-  return [...properties.map(property => ({ slug: property.slug })), { slug: 'open-space' }];
+  return [...properties.map(p => ({slug: p.slug})), {slug: 'open-space'}];
 }
 
 export const dynamicParams = false;
 
-export async function generateMetadata({ params }: Props) {
-  const { slug } = await params;
+export async function generateMetadata({params}: PageProps) {
+  const {slug} = await params;
   if (slug === 'open-space') {
     return {
       ...metadata('Офис в ТЦ «Силуэт»', 'Офис Open Space на Веры Хоружей, 1А', '/obekty/siluet/'),
-      robots: { index: false, follow: true },
+      robots: {index: false, follow: true},
     };
   }
-
-  const property = getProperty(slug);
-  return property ? metadata(property.name + ' · ' + property.address, property.intro, `/obekty/${slug}/`) : {};
+  const p = getProperty(slug);
+  return p ? metadata(p.name + ' · ' + p.address, p.intro, '/obekty/' + slug + '/') : {};
 }
 
-export default async function Page({ params }: Props) {
-  const { slug } = await params;
-  if (slug === 'open-space') return <LegacyOfficeRedirect />;
+export default async function Page({params}: PageProps) {
+  const {slug} = await params;
+  if (slug === 'open-space') return <LegacyOfficeRedirect/>;
+  const p = getProperty(slug);
+  if (!p) notFound();
 
-  const property = getProperty(slug);
-  if (!property) notFound();
-
-  const object = property.id === 'kulman' ? 'kulman' : 'siluet';
-  const isKulman = object === 'kulman';
-  const crumbs = (
-    <nav className="object-crumbs" aria-label="Хлебные крошки">
-      <Link href="/">Главная</Link><span aria-hidden="true">/</span><Link href="/pomeshcheniya/">Объекты</Link>
-    </nav>
-  );
+  const siluet = p.id === 'siluet';
+  const object = siluet ? 'siluet' : 'kulman';
+  const highlights = siluet ? ['Площадь торговых помещений', 'Офис № 593'] : ['Площадь', 'Этажность'];
+  const metrics = p.facts.filter(([name]) => highlights.includes(name));
+  const details = p.facts.filter(([name]) => name !== 'Адрес' && !highlights.includes(name));
 
   return (
     <>
-      <StructuredData name={property.name} path={`/obekty/${property.slug}/`} property={property} />
-      {isKulman ? (
-        <section className="object-opening kulman-opening" id="building">
-          <div className="kulman-intro">
-            {crumbs}
-            <p className="kulman-city">Минск</p>
-            <h1>{property.address}</h1>
-            <p className="kulman-subtitle">{property.name}</p>
-            <dl className="kulman-overview-facts">
-              {property.facts.filter(([label]) => label === 'Площадь' || label === 'Этажность').map(([label, value]) => (
-                <div key={label}><dt className="sr-only">{label}</dt><dd>{value}</dd></div>
-              ))}
-            </dl>
-            <Inquiry object={object} purpose="viewing" usePageContext className="listing-primary kulman-cta" />
-            <a className="kulman-facade-preview" href="#photos">
-              <KulmanImage facade />
-              <span>Фото фасада <span aria-hidden="true">↓</span></span>
+      <StructuredData name={p.name} path={'/obekty/' + p.slug + '/'} property={p}/>
+      <section id="advantages" className={`object-opening listing-hero listing-paper ${styles.opening}`} aria-labelledby="object-title">
+        <div className={styles.copy}>
+          <nav className={styles.crumbs} aria-label="Хлебные крошки">
+            <Link href="/">Главная</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/pomeshcheniya/">Все предложения</Link>
+          </nav>
+          <h1 id="object-title" className={siluet ? styles.shortTitle : styles.longTitle}>{p.name}</h1>
+          <a className={styles.address} href="#map">
+            <FeatureIcon name="pin"/> Минск, {p.address}
+          </a>
+          <dl className={styles.metrics}>
+            {metrics.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label === 'Площадь торговых помещений' ? 'Торговые помещения' : label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className={`listing-actions ${styles.actions}`}>
+            <Inquiry object={p.id} className="listing-primary"/>
+            <a className="listing-link" href={siluet ? '#office' : '#floors'}>
+              {siluet ? 'Офисы и 3D' : 'Планы этажей'} <span aria-hidden="true">↓</span>
             </a>
           </div>
-          <KulmanPropertyMedia />
-        </section>
-      ) : (
-        <section className="object-opening listing-hero listing-paper">
-          <div className="listing-intro">
-            {crumbs}
-            <p className="listing-kicker">Минск · {property.address}</p>
-            <h1>{property.name}</h1>
-            <p className="listing-lead">Торговые помещения от 4,4 до 90,2 м² и офис Open Space.</p>
-            <div className="listing-actions">
-              <Inquiry object={object} purpose="viewing" usePageContext className="listing-primary" />
-              <a href="#retail" className="listing-link">Торговля ↓</a>
-              <a href="#office" className="listing-link">Офис ↓</a>
-            </div>
-          </div>
-          <PropertyCarousel priority slides={propertySlides.siluet} title={property.name + ' — фотографии'} />
-        </section>
-      )}
-      <nav className="object-section-nav" aria-label="Разделы объекта">
-        <a href={isKulman ? '#building' : '#retail'}>{isKulman ? 'Этажи' : 'Торговля'}</a>
-        <a href={isKulman ? '#photos' : '#office'}>{isKulman ? 'Фото фасада' : 'Офис'}</a>
-        <a href="#advantages">Преимущества</a>
-        <a href="#details">Характеристики</a>
+        </div>
+        {siluet ? <PropertyCarousel priority slides={propertySlides[object]} title={p.name + ' — фотографии'}/> : <KulmanPropertyMedia/>}
+      </section>
+
+      <nav className={`object-section-nav ${styles.index}`} aria-label="Разделы объекта">
+        <a href="#advantages">Обзор</a>
+        <a href="#details">Параметры</a>
+        {siluet ? (
+          <><a href="#retail">Торговля</a><a href="#office">Офисы и 3D</a></>
+        ) : (
+          <><a href="#photos">Фото</a><a href="#floors">Планы этажей</a></>
+        )}
         <a href="#save-object">Карточка PDF</a>
         <a href="#map">На карте</a>
       </nav>
-      <Advantages object={object} />
-      <section id="details" className="section property-detail">
+
+      <section id="details" className={`listing-paper ${styles.specifications}`} aria-labelledby="details-title">
         <div>
-          <h2>{isKulman ? 'Административный корпус 1к4' : 'Характеристики помещений'}</h2>
-          <p>{property.description}</p>
-          <p className="data-note">Характеристики и условия подтверждаются при обращении</p>
+          <h2 id="details-title">Характеристики</h2>
+          <p>{siluet ? p.description : 'Корпус предлагается целиком. Состав помещений и условия сделки уточняются при обращении.'}</p>
         </div>
-        <dl className="facts">
-          {property.facts.map(([label, value]) => (
-            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-          ))}
+        <dl>
+          {details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          <div><dt>Покупка или аренда</dt><dd>Условия по запросу</dd></div>
         </dl>
       </section>
-      {isKulman ? <KulmanGallery /> : <><RetailFloorPlans /><OfficeExplorer /></>}
-      <ObjectDossier object={object} />
-      <ObjectMap object={object} />
-      <Faq />
-      <div className="mobile-cta object-mobile-viewing">
-        <a href="#map">На карте</a>
-        <Inquiry object={object} purpose="viewing" usePageContext />
-      </div>
+      {siluet ? <><RetailFloorPlans/><OfficeExplorer/></> : <KulmanGallery/>}
+      <ObjectDossier object={p.id}/>
+      <ObjectMap object={object}/>
+      <Faq/>
     </>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
-import { withBasePath } from '../lib/site-path';
+import {withBasePath} from '@/lib/site-path';
+
 
 import {useEffect, useRef, useState} from 'react';
 import Link from 'next/link';
@@ -12,8 +13,6 @@ const objects = [
   {id: 'siluet', name: 'ТЦ «Силуэт»', address: 'Веры Хоружей, 1А', href: '/obekty/siluet/', number: '01', x: 525, y: 745},
   {id: 'kulman', name: 'Административный корпус', address: 'Кульман, 1к4', href: '/obekty/kulman-1-4/', number: '02', x: 703, y: 654},
 ] as const;
-
-const districtImage = (width: number) => withBasePath('/media/district/district-aerial-v1-' + width + '.webp');
 
 export default function DistrictMap() {
   const [current, setCurrent] = useState<(typeof objects)[number]>(objects[0]);
@@ -33,7 +32,7 @@ export default function DistrictMap() {
 
   return (
     <section className="listing-paper listing-district" id="location" aria-labelledby="location-heading">
-      <h2 id="location-heading">Расположение объектов</h2>
+      <h2 id="location-heading">Объекты на карте</h2>
       <div className="location-layout">
         <div className="location-options" role="group" aria-label="Выбрать объект на схеме">
           {objects.map(o => (
@@ -44,8 +43,8 @@ export default function DistrictMap() {
         </div>
         <div className="location-map" ref={viewport} tabIndex={0} role="region" aria-label="Схема района, доступна горизонтальная прокрутка">
           <div className="district-canvas">
-            <img src={districtImage(1588)}
-              srcSet={[800, 1200, 1588].map(width => districtImage(width) + ' ' + width + 'w').join(', ')}
+            <img src={withBasePath('/media/district/district-aerial-v1-1588.webp')}
+              srcSet={withBasePath('/media/district/district-aerial-v1-800.webp 800w') + ', ' + withBasePath('/media/district/district-aerial-v1-1200.webp 1200w') + ', ' + withBasePath('/media/district/district-aerial-v1-1588.webp 1588w')}
               sizes="(max-width:760px) 660px, 67vw" width="1588" height="990" loading="lazy"
               alt="Квартал у Комаровского рынка, улиц Веры Хоружей и Кульман" />
             <svg className="district-buildings" viewBox={districtViewBox} aria-label="Здания на схеме">
@@ -70,8 +69,8 @@ export default function DistrictMap() {
           </div>
         </div>
         <div className="location-links" aria-live="polite">
-          <Link href={current.href} className="listing-link">Фото и характеристики ↗</Link>
-          <a href={mapLinks[current.id]} className="listing-link" target="_blank" rel="noreferrer">Открыть в Яндекс Картах ↗</a>
+          <Link href={current.href} className="listing-primary">Об объекте <span aria-hidden="true">→</span></Link>
+          <a href={mapLinks[current.id]} className="listing-link" target="_blank" rel="noreferrer">Яндекс Карты ↗</a>
           <p>Схема района · контуры и метки условны</p>
         </div>
       </div>
